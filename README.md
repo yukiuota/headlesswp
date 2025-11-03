@@ -42,7 +42,6 @@ headlesswp/
 │   ├── detect-url.html      # WordPress URL検出ツール
 │   └── README.md            # フロントエンド説明
 │
-├── LICENSE                  # MITライセンス
 └── README.md                # このファイル
 ```
 
@@ -246,36 +245,3 @@ register_post_type('portfolio', array(
     'rest_base' => 'portfolio',
 ));
 ```
-
-## 🤝 貢献
-
-プルリクエストを歓迎します！
-
-1. このリポジトリをフォーク
-2. フィーチャーブランチを作成 (`git checkout -b feature/amazing-feature`)
-3. 変更をコミット (`git commit -m 'Add amazing feature'`)
-4. ブランチにプッシュ (`git push origin feature/amazing-feature`)
-5. プルリクエストを作成
-
-大きな変更の場合は、まず[Issue](https://github.com/yukiuota/headlesswp/issues)を開いて議論してください。
-
-## 📄 ライセンス
-
-このプロジェクトはMITライセンスの下でライセンスされています - 詳細は [LICENSE](LICENSE) ファイルを参照してください。
-
-WordPressのコアコードはGPL v2 or laterでライセンスされています。
-
-## 🙏 謝辞
-
-- [WordPress REST API](https://developer.wordpress.org/rest-api/)
-- コントリビューターの皆様
-
-## 📞 サポート
-
-- **ドキュメント**: このリポジトリの各READMEファイルを参照
-- **Issue**: [GitHub Issues](https://github.com/yukiuota/headlesswp/issues)
-- **WordPress公式ドキュメント**: https://developer.wordpress.org/
-
----
-
-Made with ❤️ for the WordPress community

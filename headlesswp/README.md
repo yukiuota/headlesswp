@@ -312,24 +312,3 @@ register_post_type('custom_post_type', array(
 1. アイキャッチ画像が設定されているか確認
 2. メディアのアップロードが成功しているか確認
 3. 画像のURLが正しくエスケープされているか確認
-
-## 貢献
-
-プルリクエストを歓迎します！大きな変更の場合は、まず[Issue](https://github.com/yukiuota/headlesswp/issues)を開いて変更内容を議論してください。
-
-## ライセンス
-
-MIT License - 詳細は [LICENSE](../LICENSE) ファイルを参照してください。
-
-このテーマはWordPressのGPL v2 or laterライセンスに準拠しています。
-
-## サポート
-
-### ドキュメント
-
-- [WordPress REST API Handbook](https://developer.wordpress.org/rest-api/)
-- [WordPress Theme Development](https://developer.wordpress.org/themes/)
-
-### コミュニティ
-
-問題が発生した場合は、[GitHub Issues](https://github.com/yukiuota/headlesswp/issues)で報告してください。

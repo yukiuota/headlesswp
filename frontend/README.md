@@ -237,8 +237,3 @@ async function loadComments(postId) {
 
 - [WordPress REST API Handbook](https://developer.wordpress.org/rest-api/)
 - [Fetch API - MDN](https://developer.mozilla.org/ja/docs/Web/API/Fetch_API)
-- [CSS Grid Layout - MDN](https://developer.mozilla.org/ja/docs/Web/CSS/CSS_Grid_Layout)
-
-## 📄 ライセンス
-
-MIT License
