@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordPress URL 検出</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0073aa;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .step {
+            background: #f9f9f9;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #0073aa;
+        }
+        .step h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1.2em;
+        }
+        .url-test {
+            margin: 10px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .url-test.testing {
+            border-color: #ff9800;
+            background: #fff8e1;
+        }
+        .url-test.success {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+        .url-test.failed {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+        button {
+            background: #0073aa;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 10px 10px 0;
+        }
+        button:hover {
+            background: #005177;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        .code-block {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .warning-box {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0073aa;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 WordPress URL 検出ツール</h1>
+        <p class="subtitle">Local by Flywheel の WordPress サイトに接続するための正しいURLを見つけます</p>
+
+        <div class="warning-box">
+            <strong>⚠️ 重要:</strong> このツールを使用する前に、Local by Flywheel でサイトが起動していることを確認してください。
+        </div>
+
+        <div class="step">
+            <h2>ステップ 1: 自動検出を試す</h2>
+            <p>一般的なLocal by FlywheelのURLを自動的にテストします。</p>
+            <button onclick="autoDetect()">自動検出を開始</button>
+            <div id="auto-detect-results"></div>
+        </div>
+
+        <div class="step">
+            <h2>ステップ 2: 手動でURLを入力</h2>
+            <p>Local by Flywheel の管理画面で確認したURLを入力してください。</p>
+            <div class="info-box">
+                <strong>📝 URLの確認方法:</strong><br>
+                1. Local by Flywheel を開く<br>
+                2. サイト「headlesswp」を選択<br>
+                3. 右上の「ADMIN」ボタンの横に表示されているURLをコピー<br>
+                4. 下のフィールドに貼り付け（末尾の /wp-admin/ は自動的に削除されます）
+            </div>
+            <input type="text" id="manual-url" placeholder="例: http://localhost:10004 または http://headlesswp.local">
+            <button onclick="testManualUrl()">このURLをテスト</button>
+            <div id="manual-test-result"></div>
+        </div>
+
+        <div id="success-message" class="success-message">
+            <h3>✅ 接続成功！</h3>
+            <p>以下のURLで WordPress REST API に接続できました：</p>
+            <div class="code-block" id="working-url"></div>
+            <p><strong>次のステップ:</strong></p>
+            <ol>
+                <li>config.js を開く</li>
+                <li>WP_BASE_URL を上記のURLに変更</li>
+                <li>ファイルを保存</li>
+                <li>index.html または test.html をリロード</li>
+            </ol>
+            <button onclick="copyToClipboard()">URLをコピー</button>
+        </div>
+
+        <div class="step">
+            <h2>ステップ 3: config.js を更新</h2>
+            <p>正しいURLが見つかったら、config.js ファイルを以下のように更新してください：</p>
+            <div class="code-block" id="config-example">
+// config.js
+const CONFIG = {
+    WP_BASE_URL: '<span style="color: #ffeb3b;">ここに正しいURLを入力</span>',
+    ...
+};
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let workingUrl = null;
+
+        async function testUrl(url) {
+            try {
+                const testEndpoint = `${url}/wp-json/wp/v2/posts?per_page=1`;
+                console.log(`Testing: ${testEndpoint}`);
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒でタイムアウト
+                
+                const response = await fetch(testEndpoint, {
+                    method: 'GET',
+                    signal: controller.signal
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (response.ok) {
+                    return { success: true, url, status: response.status };
+                } else {
+                    return { success: false, url, error: `HTTP ${response.status}` };
+                }
+            } catch (error) {
+                console.error(`Failed to test ${url}:`, error);
+                return { success: false, url, error: error.message };
+            }
+        }
+
+        async function autoDetect() {
+            const resultsDiv = document.getElementById('auto-detect-results');
+            resultsDiv.innerHTML = '<p><div class="loader"></div>検出中...</p>';
+
+            // 試すURLのリスト
+            const urlsToTest = [
+                'http://headlesswp.local',
+                'http://localhost:10004',
+                'http://localhost:10003',
+                'http://localhost:10005',
+                'http://localhost:10006',
+                'http://localhost:10000',
+                'http://localhost:8080',
+                'http://localhost',
+                'http://127.0.0.1:10004',
+            ];
+
+            resultsDiv.innerHTML = '';
+
+            for (const url of urlsToTest) {
+                const testDiv = document.createElement('div');
+                testDiv.className = 'url-test testing';
+                testDiv.innerHTML = `<div class="loader"></div>テスト中: ${url}`;
+                resultsDiv.appendChild(testDiv);
+
+                const result = await testUrl(url);
+
+                if (result.success) {
+                    testDiv.className = 'url-test success';
+                    testDiv.innerHTML = `✅ 成功: ${url} (HTTP ${result.status})`;
+                    workingUrl = url;
+                    showSuccess(url);
+                    return; // 最初に成功したURLで停止
+                } else {
+                    testDiv.className = 'url-test failed';
+                    testDiv.innerHTML = `❌ 失敗: ${url} - ${result.error}`;
+                }
+            }
+
+            resultsDiv.innerHTML += '<div class="warning-box"><strong>自動検出に失敗しました。</strong><br>ステップ2で手動でURLを入力してください。</div>';
+        }
+
+        function testManualUrl() {
+            const input = document.getElementById('manual-url');
+            let url = input.value.trim();
+            
+            if (!url) {
+                alert('URLを入力してください');
+                return;
+            }
+
+            // /wp-admin/ などを削除
+            url = url.replace(/\/wp-admin\/?.*$/, '');
+            url = url.replace(/\/wp-json\/?.*$/, '');
+            url = url.replace(/\/$/, ''); // 末尾のスラッシュを削除
+
+            const resultDiv = document.getElementById('manual-test-result');
+            resultDiv.innerHTML = '<div class="url-test testing"><div class="loader"></div>テスト中...</div>';
+
+            testUrl(url).then(result => {
+                if (result.success) {
+                    resultDiv.innerHTML = `<div class="url-test success">✅ 成功: ${url}</div>`;
+                    workingUrl = url;
+                    showSuccess(url);
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="url-test failed">
+                            ❌ 失敗: ${url}<br>
+                            エラー: ${result.error}<br><br>
+                            <strong>確認事項:</strong><br>
+                            • WordPressサイトが起動しているか<br>
+                            • URLが正しいか（ブラウザで直接開いてWordPressが表示されるか確認）<br>
+                            • Local by Flywheel で正しいサイトが選択されているか
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function showSuccess(url) {
+            const successDiv = document.getElementById('success-message');
+            const workingUrlDiv = document.getElementById('working-url');
+            const configExample = document.getElementById('config-example');
+            
+            workingUrlDiv.textContent = url;
+            successDiv.style.display = 'block';
+
+            configExample.innerHTML = `// config.js
+const CONFIG = {
+    WP_BASE_URL: '<span style="color: #ffeb3b;">${url}</span>',
+    get API_BASE_URL() {
+        return \`\${this.WP_BASE_URL}/wp-json\`;
+    },
+    POSTS_PER_PAGE: 9,
+    DEBUG: true
+};`;
+
+            // スムーズにスクロール
+            successDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function copyToClipboard() {
+            if (workingUrl) {
+                navigator.clipboard.writeText(workingUrl).then(() => {
+                    alert('URLをクリップボードにコピーしました！\n\nconfig.js を開いて WP_BASE_URL に貼り付けてください。');
+                }).catch(err => {
+                    prompt('以下のURLをコピーしてください:', workingUrl);
+                });
+            }
+        }
+
+        // ページロード時の情報表示
+        console.log('=== WordPress URL Detection Tool ===');
+        console.log('Frontend URL:', window.location.href);
+        console.log('====================================');
+    </script>
+</body>
+</html>

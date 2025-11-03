@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading...</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ヘッダー -->
+    <header class="site-header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="site-title" id="site-title">Loading...</h1>
+                <p class="site-description" id="site-description"></p>
+            </div>
+            <nav class="main-nav" id="main-nav">
+                <!-- メニューはJavaScriptで読み込まれます -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+        <div class="container">
+            <!-- ローディング表示 -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>読み込み中...</p>
+            </div>
+
+            <!-- エラー表示 -->
+            <div id="error" class="error-message" style="display: none;">
+                <h2>エラーが発生しました</h2>
+                <p id="error-text"></p>
+            </div>
+
+            <!-- 投稿一覧 -->
+            <div id="posts-container" class="posts-grid">
+                <!-- 投稿はJavaScriptで読み込まれます -->
+            </div>
+
+            <!-- ページネーション -->
+            <div id="pagination" class="pagination">
+                <!-- ページネーションはJavaScriptで生成されます -->
+            </div>
+        </div>
+    </main>
+
+    <!-- フッター -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; <span id="current-year"></span> <span id="footer-site-name"></span></p>
+                <p class="powered-by">Powered by Headless WordPress</p>
+            </div>
+            <nav class="footer-nav" id="footer-nav">
+                <!-- フッターメニューはJavaScriptで読み込まれます -->
+            </nav>
+        </div>
+    </footer>
+
+    <!-- モーダル（投稿詳細） -->
+    <div id="post-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <div id="modal-body">
+                <!-- 投稿の詳細内容がここに表示されます -->
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

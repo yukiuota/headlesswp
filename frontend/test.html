@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API接続テスト</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0073aa;
+            margin-bottom: 20px;
+        }
+        .test-item {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 4px solid #0073aa;
+            border-radius: 4px;
+        }
+        .test-item h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .status.success {
+            background: #4caf50;
+            color: white;
+        }
+        .status.error {
+            background: #f44336;
+            color: white;
+        }
+        .status.testing {
+            background: #ff9800;
+            color: white;
+        }
+        pre {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        button {
+            background: #0073aa;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #005177;
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 WordPress REST API 接続テスト</h1>
+        
+        <div class="info">
+            <strong>現在のフロントエンドURL:</strong> <code id="current-url"></code><br>
+            <strong>WordPress API URL:</strong> <code id="api-url"></code>
+        </div>
+
+        <button onclick="runTests()">テストを実行</button>
+
+        <div id="test-results"></div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        document.getElementById('current-url').textContent = window.location.origin;
+        document.getElementById('api-url').textContent = CONFIG.API_BASE_URL;
+
+        async function runTests() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<h2>テスト実行中...</h2>';
+
+            const tests = [
+                {
+                    name: 'サイト設定の取得',
+                    endpoint: '/wp/v2/',
+                    description: 'カスタムエンドポイント（サイト設定）'
+                },
+                {
+                    name: '投稿一覧の取得',
+                    endpoint: '/wp/v2/posts?per_page=3',
+                    description: 'WordPress標準REST API（投稿）'
+                },
+                {
+                    name: 'メニューの取得',
+                    endpoint: '/wp/v2/menu/primary',
+                    description: 'カスタムエンドポイント（メニュー）'
+                }
+            ];
+
+            resultsDiv.innerHTML = '';
+
+            for (const test of tests) {
+                const testDiv = document.createElement('div');
+                testDiv.className = 'test-item';
+                testDiv.innerHTML = `
+                    <h3>${test.name}</h3>
+                    <p>${test.description}</p>
+                    <div class="status testing">テスト中...</div>
+                    <div class="result"></div>
+                `;
+                resultsDiv.appendChild(testDiv);
+
+                try {
+                    const url = `${CONFIG.API_BASE_URL}${test.endpoint}`;
+                    console.log(`Testing: ${url}`);
+
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    const statusDiv = testDiv.querySelector('.status');
+                    const resultDiv = testDiv.querySelector('.result');
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        statusDiv.className = 'status success';
+                        statusDiv.textContent = '✓ 成功';
+                        
+                        // レスポンスヘッダーの表示
+                        const headers = {};
+                        response.headers.forEach((value, key) => {
+                            headers[key] = value;
+                        });
+
+                        resultDiv.innerHTML = `
+                            <p><strong>ステータス:</strong> ${response.status} ${response.statusText}</p>
+                            <p><strong>CORS ヘッダー:</strong></p>
+                            <pre>${JSON.stringify(headers, null, 2)}</pre>
+                            <p><strong>レスポンスデータ:</strong></p>
+                            <pre>${JSON.stringify(data, null, 2).substring(0, 500)}${JSON.stringify(data).length > 500 ? '...' : ''}</pre>
+                        `;
+                    } else {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                } catch (error) {
+                    const statusDiv = testDiv.querySelector('.status');
+                    const resultDiv = testDiv.querySelector('.result');
+                    
+                    statusDiv.className = 'status error';
+                    statusDiv.textContent = '✗ 失敗';
+                    
+                    resultDiv.innerHTML = `
+                        <p><strong>エラー:</strong></p>
+                        <pre>${error.message}</pre>
+                        <p><strong>よくあるエラーと解決方法:</strong></p>
+                        <ul>
+                            <li><strong>CORS エラー:</strong> WordPress側でオリジン ${window.location.origin} が許可されているか確認</li>
+                            <li><strong>404 Not Found:</strong> エンドポイントURLが正しいか確認</li>
+                            <li><strong>接続エラー:</strong> WordPressが起動しているか確認</li>
+                        </ul>
+                    `;
+                    
+                    console.error(`Test failed for ${test.name}:`, error);
+                }
+            }
+
+            // ブラウザのコンソール情報を表示
+            const consoleDiv = document.createElement('div');
+            consoleDiv.className = 'test-item';
+            consoleDiv.innerHTML = `
+                <h3>📋 デバッグ情報</h3>
+                <p><strong>フロントエンドオリジン:</strong> ${window.location.origin}</p>
+                <p><strong>WordPress URL:</strong> ${CONFIG.WP_BASE_URL}</p>
+                <p><strong>API URL:</strong> ${CONFIG.API_BASE_URL}</p>
+                <p>詳細はブラウザの開発者ツール（F12）のConsoleタブを確認してください。</p>
+            `;
+            resultsDiv.appendChild(consoleDiv);
+        }
+
+        // ページロード時に自動実行
+        window.addEventListener('load', () => {
+            console.log('=== WordPress REST API Test Page ===');
+            console.log('Frontend Origin:', window.location.origin);
+            console.log('WordPress Base URL:', CONFIG.WP_BASE_URL);
+            console.log('API Base URL:', CONFIG.API_BASE_URL);
+            console.log('=====================================');
+        });
+    </script>
+</body>
+</html>
